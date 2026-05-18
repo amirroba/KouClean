@@ -96,9 +96,6 @@ export default function Devis() {
     setSuccess("");
 
     try {
-      console.log("FORM SENT =>", form); // 🔥 DEBUG IMPORTANT
-      console.log("STATE FINAL =", JSON.stringify(form, null, 2));
-      console.log("FORM ENVOYÉ :", form);
       const payload = {
         nom: form.nom.trim(),
         email: form.email.trim(),

@@ -1,0 +1,33 @@
+# ── Build ──────────────────────────────────────────
+backend/target/
+frontend/build/
+frontend/.cache/
+
+# ── Node ───────────────────────────────────────────
+frontend/node_modules/
+
+# ── IDE ────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ── Système ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Secrets / config locale ────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Uploads locaux ─────────────────────────────────
+backend/uploads/
+
+# ── Archives ───────────────────────────────────────
+*.zip
+*.tar.gz
+
+# ── Fichiers personnels ────────────────────────────
+*.pdf
+Convention_*.pdf

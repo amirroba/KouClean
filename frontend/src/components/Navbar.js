@@ -164,13 +164,7 @@ export default function Navbar() {
               📋 Devis gratuit
             </Link>
 
-            {/* 🔥 ADMIN BUTTON */}
-            {role === "admin" && (
-              <Link to="/admin" className="admin-btn">
-                ⚙ Admin
-              </Link>
-            )}
-
+            
           </div>
 
         </div>

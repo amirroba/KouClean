@@ -1,251 +1,11 @@
-// import { useEffect, useState } from "react";
-// import axios from "axios";
-// import { useNavigate, Link } from "react-router-dom";
-
-// export default function AdminDashboard() {
-//   const [devis, setDevis] = useState([]);
-//   const [search, setSearch] = useState("");
-//   const [filterStatut, setFilterStatut] = useState("");
-
-//   const navigate = useNavigate();
-
-//   // 🔐 sécurité admin
-//   useEffect(() => {
-//     const role = localStorage.getItem("role");
-
-//     if (role !== "admin") {
-//       navigate("/", { replace: true });
-//     }
-//   }, [navigate]);
-
-//   // 📦 load data
-//   useEffect(() => {
-//     const load = async () => {
-//       try {
-//         const res = await axios.get("http://localhost:8080/devis");
-//         setDevis(Array.isArray(res.data) ? res.data : []);
-//       } catch (err) {
-//         console.log(err);
-//         setDevis([]);
-//       }
-//     };
-
-//     load();
-//   }, []);
-
-//   // 🗑 delete
-//   const deleteDevis = async (id) => {
-//     await axios.delete(`http://localhost:8080/devis/${id}`);
-//     setDevis((prev) => prev.filter((d) => d.id !== id));
-//   };
-
-//   // ✅ statut update
-//   const updateStatut = async (id, statut) => {
-//     await axios.put(
-//       `http://localhost:8080/devis/${id}/statut?statut=${statut}`
-//     );
-
-//     setDevis((prev) =>
-//       prev.map((d) =>
-//         d.id === id ? { ...d, statut } : d
-//       )
-//     );
-//   };
-
-//   // 🔍 filter SAFE
-//   const filtered = devis.filter((d) => {
-//     const nom = d?.nom || "";
-//     const email = d?.email || "";
-//     const text = search.toLowerCase();
-
-//     return (
-//       nom.toLowerCase().includes(text) ||
-//       email.toLowerCase().includes(text)
-//     ) && (filterStatut === "" || d.statut === filterStatut);
-//   });
-
-//   return (
-//     <div style={styles.page}>
-//       <div style={styles.card}>
-
-//         {/* NAV */}
-//         <div style={styles.nav}>
-//           <Link to="/admin">Dashboard</Link>
-//           <Link to="/admin/devis">Devis</Link>
-//           <Link to="/admin/clients">Clients</Link>
-//         </div>
-
-//         {/* HEADER */}
-//         <h1 style={styles.title}>📊 Admin Dashboard</h1>
-//         <p style={styles.subtitle}>Gestion des devis clients</p>
-
-//         {/* FILTERS */}
-//         <div style={styles.filters}>
-//           <input
-//             placeholder="🔍 Recherche..."
-//             value={search}
-//             onChange={(e) => setSearch(e.target.value)}
-//             style={styles.input}
-//           />
-
-//           <select
-//             value={filterStatut}
-//             onChange={(e) => setFilterStatut(e.target.value)}
-//             style={styles.input}
-//           >
-//             <option value="">Tous statuts</option>
-//             <option value="EN_ATTENTE">EN_ATTENTE</option>
-//             <option value="VALIDE">VALIDE</option>
-//             <option value="REFUSE">REFUSE</option>
-//           </select>
-//         </div>
-
-//         {/* TABLE */}
-//         <div style={styles.table}>
-//           {filtered.map((d) => (
-//             <div key={d.id} style={styles.row}>
-
-//               <div>
-//                 <b>{d.nom}</b>
-//                 <div style={styles.small}>{d.email}</div>
-//               </div>
-
-//               <div>{d.service}</div>
-
-//               <div style={styles.message}>{d.message}</div>
-
-//               <span style={{
-//                 ...styles.badge,
-//                 background:
-//                   d.statut === "VALIDE"
-//                     ? "#22c55e"
-//                     : d.statut === "REFUSE"
-//                     ? "#ef4444"
-//                     : "#f59e0b"
-//               }}>
-//                 {d.statut}
-//               </span>
-
-//               <div style={styles.actions}>
-//                 <button onClick={() => updateStatut(d.id, "VALIDE")}>✔</button>
-//                 <button onClick={() => updateStatut(d.id, "REFUSE")}>✖</button>
-//                 <button onClick={() => deleteDevis(d.id)}>🗑</button>
-//               </div>
-
-//             </div>
-//           ))}
-//         </div>
-
-//       </div>
-//     </div>
-//   );
-// }
-
-// const styles = {
-//   page: {
-//     minHeight: "100vh",
-//     background: "linear-gradient(135deg,#0f172a,#1e293b)",
-//     padding: "40px",
-//     color: "white"
-//   },
-
-//   card: {
-//     maxWidth: "1100px",
-//     margin: "auto"
-//   },
-
-//   nav: {
-//     display: "flex",
-//     gap: "20px",
-//     marginBottom: "20px"
-//   },
-
-//   title: {
-//     marginBottom: "5px"
-//   },
-
-//   subtitle: {
-//     opacity: 0.7,
-//     marginBottom: "20px"
-//   },
-
-//   filters: {
-//     display: "flex",
-//     gap: "10px",
-//     marginBottom: "20px"
-//   },
-
-//   input: {
-//     padding: "10px",
-//     borderRadius: "10px",
-//     border: "none"
-//   },
-
-//   table: {
-//     display: "flex",
-//     flexDirection: "column",
-//     gap: "10px"
-//   },
-
-//   row: {
-//     display: "grid",
-//     gridTemplateColumns: "1fr 1fr 2fr 120px 120px",
-//     padding: "15px",
-//     background: "rgba(255,255,255,0.05)",
-//     borderRadius: "12px",
-//     alignItems: "center"
-//   },
-
-//   message: {
-//     opacity: 0.8,
-//     fontSize: "14px"
-//   },
-
-//   small: {
-//     fontSize: "12px",
-//     opacity: 0.6
-//   },
-
-//   badge: {
-//     padding: "5px 10px",
-//     borderRadius: "8px",
-//     fontSize: "12px",
-//     textAlign: "center",
-//     color: "white"
-//   },
-
-//   actions: {
-//     display: "flex",
-//     gap: "5px"
-//   }
-// };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import AdminSidebar, { ADMIN_CSS } from "../components/AdminSidebar";
 
 export default function AdminDashboard() {
   const [devis, setDevis] = useState([]);
+  const [interventions, setInterventions] = useState([]);
   const [search, setSearch] = useState("");
   const [filterStatut, setFilterStatut] = useState("");
   const [filterService, setFilterService] = useState("");
@@ -262,8 +22,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/devis");
-        setDevis(Array.isArray(res.data) ? res.data : []);
+        const [resDevis, resInterv] = await Promise.all([
+          axios.get("http://localhost:8080/devis"),
+          axios.get("http://localhost:8080/interventions").catch(() => ({ data: [] })),
+        ]);
+        setDevis(Array.isArray(resDevis.data) ? resDevis.data : []);
+        setInterventions(Array.isArray(resInterv.data) ? resInterv.data : []);
       } catch (err) {
         console.log(err);
         setDevis([]);
@@ -311,9 +75,11 @@ export default function AdminDashboard() {
 
   const statutCount = (s) => devis.filter((d) => d.statut === s).length;
 
+  const intervCount = (s) => interventions.filter(i => i.statut === s).length;
+
   return (
     <>
-      <style>{`
+      <style>{ADMIN_CSS}{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -663,39 +429,8 @@ export default function AdminDashboard() {
         }
       `}</style>
 
-      {/* OVERLAY */}
-      <div className={`adm-overlay ${sidebarOpen ? "open" : ""}`} onClick={() => setSidebarOpen(false)} />
-
       <div className="adm-page">
-
-        {/* TOPBAR */}
-        <div className="adm-topbar">
-          <button className="adm-hamburger" onClick={() => setSidebarOpen(true)} aria-label="Menu">
-            <span /><span /><span />
-          </button>
-          <div className="adm-topbar-logo">
-            <div className="adm-logo-dot" />
-            AdminPanel
-          </div>
-          <div style={{ width: 38 }} />
-        </div>
-
-        {/* SIDEBAR */}
-        <aside className={`adm-sidebar ${sidebarOpen ? "open" : ""}`}>
-          <div className="adm-logo">
-            <div className="adm-logo-dot" />
-            AdminPanel
-          </div>
-          <Link to="/admin" className="adm-nav-link active" onClick={() => setSidebarOpen(false)}>
-            <span className="adm-nav-icon">▤</span> Dashboard
-          </Link>
-          <Link to="/admin/devis" className="adm-nav-link" onClick={() => setSidebarOpen(false)}>
-            <span className="adm-nav-icon">◈</span> Devis
-          </Link>
-          <Link to="/admin/clients" className="adm-nav-link" onClick={() => setSidebarOpen(false)}>
-            <span className="adm-nav-icon">◎</span> Clients
-          </Link>
-        </aside>
+        <AdminSidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
         {/* MAIN */}
         <main className="adm-main">
@@ -715,14 +450,33 @@ export default function AdminDashboard() {
               <span className="adm-stat-sub">toutes demandes</span>
             </div>
             <div className="adm-stat">
-              <span className="adm-stat-label">En attente</span>
+              <span className="adm-stat-label">Devis en attente</span>
               <span className="adm-stat-value" style={{ color: "#fbbf24" }}>{statutCount("EN_ATTENTE")}</span>
               <span className="adm-stat-sub">à traiter</span>
             </div>
             <div className="adm-stat">
-              <span className="adm-stat-label">Validés</span>
+              <span className="adm-stat-label">Devis validés</span>
               <span className="adm-stat-value" style={{ color: "#4ade80" }}>{statutCount("VALIDE")}</span>
               <span className="adm-stat-sub">acceptés</span>
+            </div>
+          </div>
+
+          {/* STATS INTERVENTIONS */}
+          <div className="adm-stats" style={{ marginBottom: 32 }}>
+            <div className="adm-stat">
+              <span className="adm-stat-label">Interventions totales</span>
+              <span className="adm-stat-value">{interventions.length}</span>
+              <span className="adm-stat-sub">planifiées + réalisées</span>
+            </div>
+            <div className="adm-stat">
+              <span className="adm-stat-label">Planifiées</span>
+              <span className="adm-stat-value" style={{ color: "#a5b4fc" }}>{intervCount("PLANIFIEE")}</span>
+              <span className="adm-stat-sub">à venir</span>
+            </div>
+            <div className="adm-stat">
+              <span className="adm-stat-label">Terminées</span>
+              <span className="adm-stat-value" style={{ color: "#4ade80" }}>{intervCount("TERMINEE")}</span>
+              <span className="adm-stat-sub">réalisées</span>
             </div>
           </div>
 
