@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gantt — Stage Amir Roba — Propre & Confort</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080c14;
+      font-family: 'DM Sans', sans-serif;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 48px 40px;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #f1f5f9;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .header-sub {
+      font-size: 15px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .meta-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6366f1;
+      box-shadow: 0 0 8px #6366f1aa;
+    }
+
+    /* ─── PROGRESS BAR ─── */
+    .progress-section {
+      max-width: 900px;
+      margin: 0 auto 40px;
+      background: #0d1117;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .progress-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 42%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(99,102,241,0.5);
+    }
+
+    .progress-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #a5b4fc;
+      white-space: nowrap;
+    }
+
+    /* ─── GANTT WRAPPER ─── */
+    .gantt-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ─── MONTH HEADER ─── */
+    .month-header {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      margin-bottom: 8px;
+    }
+
+    .month-spacer { /* empty */ }
+
+    .months-row {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+    }
+
+    .month-cell {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #334155;
+      padding-bottom: 4px;
+    }
+
+    .month-separator {
+      border-left: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ─── WEEK NUMBERS ─── */
+    .week-header {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      margin-bottom: 16px;
+    }
+
+    .week-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #334155;
+      display: flex;
+      align-items: center;
+    }
+
+    .weeks-row {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+    }
+
+    .week-cell {
+      text-align: center;
+      font-size: 10px;
+      color: #1e293b;
+      font-weight: 600;
+      padding: 4px 0;
+      border-left: 1px solid rgba(255,255,255,0.04);
+      position: relative;
+    }
+
+    .week-cell.current {
+      color: #f87171;
+    }
+
+    .week-cell.current::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 8px;
+      background: #f87171;
+      border-radius: 2px;
+    }
+
+    /* ─── PHASE LABEL ─── */
+    .phase-row {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      margin-bottom: 4px;
+      margin-top: 16px;
+    }
+
+    .phase-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-label-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .phase-line {
+      border-top: 1px dashed rgba(255,255,255,0.05);
+      margin-top: 10px;
+    }
+
+    /* ─── GANTT ROW ─── */
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      align-items: center;
+      margin-bottom: 10px;
+      min-height: 44px;
+    }
+
+    .gantt-row:hover .task-label {
+      color: #e2e8f0;
+    }
+
+    .task-label {
+      padding-right: 20px;
+      transition: color 0.2s;
+    }
+
+    .task-week {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+
+    .task-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .task-sub {
+      font-size: 11px;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    /* ─── BARS ─── */
+    .bars-area {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      align-items: center;
+      height: 100%;
+    }
+
+    .bar-cell {
+      border-left: 1px solid rgba(255,255,255,0.03);
+      height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .bar {
+      height: 28px;
+      border-radius: 8px;
+      width: calc(100% - 4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      position: relative;
+      transition: filter 0.2s;
+    }
+
+    .bar:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Couleurs */
+    .bar-done {
+      background: linear-gradient(90deg, rgba(34,197,94,0.25), rgba(34,197,94,0.15));
+      border: 1px solid rgba(34,197,94,0.35);
+      color: #4ade80;
+    }
+
+    .bar-current {
+      background: linear-gradient(90deg, rgba(251,146,60,0.35), rgba(251,146,60,0.2));
+      border: 1px solid rgba(251,146,60,0.5);
+      color: #fb923c;
+      box-shadow: 0 0 12px rgba(251,146,60,0.2);
+    }
+
+    .bar-todo {
+      background: linear-gradient(90deg, rgba(99,102,241,0.2), rgba(99,102,241,0.1));
+      border: 1px solid rgba(99,102,241,0.25);
+      color: #818cf8;
+    }
+
+    .bar-final {
+      background: linear-gradient(90deg, rgba(168,85,247,0.2), rgba(168,85,247,0.1));
+      border: 1px solid rgba(168,85,247,0.3);
+      color: #c084fc;
+    }
+
+    .bar-empty {
+      background: transparent;
+      border: none;
+    }
+
+    /* ─── CURRENT WEEK MARKER ─── */
+    .current-marker-col {
+      position: relative;
+    }
+
+    .current-marker-col::before {
+      content: 'MAINTENANT';
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: #f87171;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .current-marker-col::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 100%;
+      background: rgba(248,113,113,0.25);
+      pointer-events: none;
+    }
+
+    /* ─── LEGEND ─── */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .legend-bar {
+      width: 32px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    /* ─── STATS ─── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: #0d1117;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 16px 28px;
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .stat-card-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+    }
+
+    /* ─── NOW BADGE ─── */
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 10px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .now-dot {
+      width: 6px;
+      height: 6px;
+      background: #f87171;
+      border-radius: 50%;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 11px;
+      color: #1e293b;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">Convention n°93463 · M1 Informatique · UBO</div>
+    <h1>Diagramme de Gantt — Stage</h1>
+    <p class="header-sub">
+      Amir Roba — Propre & Confort (KOUCLEAN) — Brest<br>
+      13 avril 2026 → 15 juin 2026 · 294 heures · 35h/semaine
+    </p>
+    <div class="header-meta">
+      <div class="meta-item"><div class="meta-dot"></div> Tuteur : CHAKI Abderrazak</div>
+      <div class="meta-item"><div class="meta-dot" style="background:#a5b4fc"></div> Référente : Nicolas Valérie Anne</div>
+      <div class="meta-item"><div class="meta-dot" style="background:#4ade80"></div> Stack : React · Spring Boot · PostgreSQL</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <span class="progress-label">Avancement global</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill"></div>
+    </div>
+    <span class="progress-value">42%</span>
+  </div>
+
+  <!-- GANTT -->
+  <div class="gantt-wrapper">
+
+    <!-- MONTH HEADER -->
+    <div class="month-header">
+      <div class="month-spacer"></div>
+      <div class="months-row">
+        <div class="month-cell month-separator" style="grid-column: span 3; text-align:center; color:#334155;">— AVRIL —</div>
+        <div class="month-cell month-separator" style="grid-column: span 5; text-align:center; color:#334155;">— MAI —</div>
+        <div class="month-cell month-separator" style="grid-column: span 1; text-align:center; color:#334155;">— JUIN —</div>
+      </div>
+    </div>
+
+    <!-- WEEK HEADER -->
+    <div class="week-header">
+      <div class="week-label">Tâche</div>
+      <div class="weeks-row">
+        <div class="week-cell">13 avr<br>S1</div>
+        <div class="week-cell">20 avr<br>S2</div>
+        <div class="week-cell">27 avr<br>S3</div>
+        <div class="week-cell">4 mai<br>S4</div>
+        <div class="week-cell current">11 mai<br><strong>S5 ▼</strong></div>
+        <div class="week-cell">18 mai<br>S6</div>
+        <div class="week-cell">25 mai<br>S7</div>
+        <div class="week-cell">1 juin<br>S8</div>
+        <div class="week-cell">8 juin<br>S9</div>
+      </div>
+    </div>
+
+    <!-- ══════════ PHASE 1 ══════════ -->
+    <div class="phase-row">
+      <div class="phase-label" style="color:#4ade80;">
+        <div class="phase-label-dot" style="background:#4ade80; box-shadow: 0 0 6px #4ade80aa;"></div>
+        Phase 1 — Fondations &nbsp;·&nbsp; S1–S4 &nbsp;·&nbsp; ✅ TERMINÉE
+      </div>
+      <div class="phase-line"></div>
+    </div>
+
+    <!-- S1 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 1 · 13-17 avr</div>
+        <div class="task-name">Setup & analyse</div>
+        <div class="task-sub">Config Maven · PostgreSQL · React · Git</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-done">✓</div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 2 · 20-24 avr</div>
+        <div class="task-name">Modélisation BDD</div>
+        <div class="task-sub">10 entités JPA · Relations ManyToOne</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-done">✓</div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 3 · 27 avr–1 mai</div>
+        <div class="task-name">Repositories Spring Data</div>
+        <div class="task-sub">8 repositories · Config PostgreSQL</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-done">✓</div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 4 · 4-8 mai</div>
+        <div class="task-name">Frontend React complet</div>
+        <div class="task-sub">Portail public · Admin · Chatbot KOUCLEAN</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-done">✓</div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ PHASE 2 ══════════ -->
+    <div class="phase-row">
+      <div class="phase-label" style="color:#fb923c;">
+        <div class="phase-label-dot" style="background:#fb923c; box-shadow: 0 0 6px #fb923caa;"></div>
+        Phase 2 — Logique métier &nbsp;·&nbsp; S5 &nbsp;·&nbsp; ⚙️ EN COURS
+        <span class="now-badge"><div class="now-dot"></div>MAINTENANT</span>
+      </div>
+      <div class="phase-line"></div>
+    </div>
+
+    <!-- S5 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 5 · 11-15 mai</div>
+        <div class="task-name">Controllers REST · Dashboard admin</div>
+        <div class="task-sub">4 CRUD APIs · Filtres · Auth simulée</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell" style="position:relative;">
+          <div class="bar bar-current" style="position:relative; z-index:2;">EN COURS</div>
+        </div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ PHASE 3 ══════════ -->
+    <div class="phase-row">
+      <div class="phase-label" style="color:#818cf8;">
+        <div class="phase-label-dot" style="background:#818cf8; box-shadow: 0 0 6px #818cf8aa;"></div>
+        Phase 3 — Fonctionnalités avancées &nbsp;·&nbsp; S6–S8 &nbsp;·&nbsp; ⏳ À VENIR
+      </div>
+      <div class="phase-line"></div>
+    </div>
+
+    <!-- S6 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 6 · 18-22 mai</div>
+        <div class="task-name">Planning calendrier · Spring Security</div>
+        <div class="task-sub">Affectation agents · JWT authentification</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-todo"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 7 · 25-29 mai</div>
+        <div class="task-name">Upload photos · Notifications</div>
+        <div class="task-sub">Reporting avant/après · Rappels + alertes stock</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-todo"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- S8 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 8 · 1-5 juin</div>
+        <div class="task-name">Génération PDF · Rapports d'activité</div>
+        <div class="task-sub">Factures PDF · Controllers restants</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-todo"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ PHASE 4 ══════════ -->
+    <div class="phase-row">
+      <div class="phase-label" style="color:#c084fc;">
+        <div class="phase-label-dot" style="background:#c084fc; box-shadow: 0 0 6px #c084fcaa;"></div>
+        Phase 4 — Finalisation &nbsp;·&nbsp; S9 &nbsp;·&nbsp; 🏁 OBJECTIF 15 JUIN
+      </div>
+      <div class="phase-line"></div>
+    </div>
+
+    <!-- S9 -->
+    <div class="gantt-row">
+      <div class="task-label">
+        <div class="task-week">Sem. 9 · 8-15 juin</div>
+        <div class="task-name">Tests · Documentation · Démo finale</div>
+        <div class="task-sub">Rapport de stage · Livraison application</div>
+      </div>
+      <div class="bars-area">
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-empty"></div></div>
+        <div class="bar-cell"><div class="bar bar-final"></div></div>
+      </div>
+    </div>
+
+  </div><!-- fin gantt-wrapper -->
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-bar" style="background:rgba(34,197,94,0.2); border:1px solid rgba(34,197,94,0.4);"></div>
+      Terminé ✅
+    </div>
+    <div class="legend-item">
+      <div class="legend-bar" style="background:rgba(251,146,60,0.3); border:1px solid rgba(251,146,60,0.5); box-shadow:0 0 8px rgba(251,146,60,0.2);"></div>
+      En cours ⚙️
+    </div>
+    <div class="legend-item">
+      <div class="legend-bar" style="background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.3);"></div>
+      À venir ⏳
+    </div>
+    <div class="legend-item">
+      <div class="legend-bar" style="background:rgba(168,85,247,0.18); border:1px solid rgba(168,85,247,0.3);"></div>
+      Finalisation 🏁
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card-value" style="color:#4ade80;">4 / 9</div>
+      <div class="stat-card-label">Semaines terminées</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" style="color:#fb923c;">S5</div>
+      <div class="stat-card-label">Semaine en cours</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" style="color:#a5b4fc;">42%</div>
+      <div class="stat-card-label">Avancement convention</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" style="color:#c084fc;">15 juin</div>
+      <div class="stat-card-label">Date de livraison</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Stage Amir Roba · Convention n°93463 · UBO / Propre & Confort · Généré le 11 mai 2026
+  </div>
+
+</body>
+</html>
